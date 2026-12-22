@@ -1,33 +1,33 @@
-import { useState } from "react";
-import { Upload, FileText, X } from "lucide-react";
+
+import { useRef, useState } from "react";
+import {
+  Upload,
+  FileSpreadsheet,
+  X,
+  CheckCircle2,
+  LoaderCircle,
+} from "lucide-react";
 import { uploadCsv } from "../services/api";
 
 function CsvUploader({ onUploadSuccess }) {
+  const fileInputRef = useRef(null);
+
   const [file, setFile] = useState(null);
+  const [dragging, setDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const handleFileChange = (event) => {
-    const selectedFile = event.target.files[0];
-
+  const selectFile = (selectedFile) => {
     setError("");
 
-    if (!selectedFile) {
-      return;
-    }
+    if (!selectedFile) return;
 
-    // Check file type
     if (!selectedFile.name.toLowerCase().endsWith(".csv")) {
-      setFile(null);
-      setError("Please select a CSV file.");
+      setError("Please select a valid CSV file.");
       return;
     }
 
-    // Check file size - 10 MB
-    const maxSize = 10 * 1024 * 1024;
-
-    if (selectedFile.size > maxSize) {
-      setFile(null);
+    if (selectedFile.size > 10 * 1024 * 1024) {
       setError("File size must be less than 10 MB.");
       return;
     }
@@ -45,20 +45,20 @@ function CsvUploader({ onUploadSuccess }) {
       setLoading(true);
       setError("");
 
-      const result = await uploadCsv(file);
+      const response = await uploadCsv(file);
 
-      if (!result.success) {
+      if (!response.success) {
         throw new Error(
-          result.message || "Upload failed."
+          response.message || "CSV upload failed."
         );
       }
 
-      onUploadSuccess(result);
-    } catch (error) {
+      onUploadSuccess(response);
+    } catch (err) {
       setError(
-        error.response?.data?.message ||
-          error.message ||
-          "Failed to upload CSV file."
+        err.response?.data?.message ||
+        err.message ||
+        "Something went wrong while uploading."
       );
     } finally {
       setLoading(false);
@@ -68,39 +68,68 @@ function CsvUploader({ onUploadSuccess }) {
   const removeFile = () => {
     setFile(null);
     setError("");
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   return (
-    <div className="csv-uploader">
-      {!file ? (
-        <label className="upload-dropzone">
-          <Upload size={28} />
+    <div className="uploader-container">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".csv,text/csv"
+        hidden
+        onChange={(event) =>
+          selectFile(event.target.files?.[0])
+        }
+      />
 
-          <span className="upload-title">
-            Choose a CSV file
-          </span>
+      <div
+        className={`upload-dropzone ${
+          dragging ? "dragging" : ""
+        }`}
+        onDragOver={(event) => {
+          event.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragging(false);
+          selectFile(event.dataTransfer.files?.[0]);
+        }}
+      >
+        <div className="upload-icon">
+          <Upload size={30} />
+        </div>
 
-          <span className="upload-subtitle">
-            Click to browse your files
-          </span>
+        <h3>Drop your CSV file here</h3>
 
-          <input
-            type="file"
-            accept=".csv,text/csv"
-            onChange={handleFileChange}
-            hidden
-          />
-        </label>
-      ) : (
+        <p>or browse files from your computer</p>
+
+        <button
+          type="button"
+          className="browse-button"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={loading}
+        >
+          Browse CSV Files
+        </button>
+
+        <span className="upload-format">
+          Supported format: .CSV · Maximum size: 10 MB
+        </span>
+      </div>
+
+      {file && (
         <div className="selected-file">
-          <div className="file-info">
-            <div className="file-icon">
-              <FileText size={22} />
-            </div>
+          <div className="file-details">
+            <FileSpreadsheet size={25} />
 
             <div>
               <strong>{file.name}</strong>
-
               <span>
                 {(file.size / 1024).toFixed(1)} KB
               </span>
@@ -109,7 +138,6 @@ function CsvUploader({ onUploadSuccess }) {
 
           <button
             type="button"
-            className="remove-file"
             onClick={removeFile}
             disabled={loading}
             aria-label="Remove selected file"
@@ -120,19 +148,29 @@ function CsvUploader({ onUploadSuccess }) {
       )}
 
       {error && (
-        <p className="upload-error">
+        <div className="upload-error">
           {error}
-        </p>
+        </div>
       )}
 
       {file && (
         <button
           type="button"
-          className="upload-button"
+          className="upload-submit-button"
           onClick={handleUpload}
           disabled={loading}
         >
-          {loading ? "Analyzing CSV..." : "Upload & Analyze"}
+          {loading ? (
+            <>
+              <LoaderCircle size={18} className="spin" />
+              Analyzing CSV...
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={18} />
+              Upload and Analyze
+            </>
+          )}
         </button>
       )}
     </div>
