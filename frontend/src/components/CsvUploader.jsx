@@ -23,11 +23,13 @@ function CsvUploader({ onUploadSuccess }) {
     if (!selectedFile) return;
 
     if (!selectedFile.name.toLowerCase().endsWith(".csv")) {
+      setFile(null);
       setError("Please select a valid CSV file.");
       return;
     }
 
     if (selectedFile.size > 10 * 1024 * 1024) {
+      setFile(null);
       setError("File size must be less than 10 MB.");
       return;
     }
@@ -80,16 +82,23 @@ function CsvUploader({ onUploadSuccess }) {
         ref={fileInputRef}
         type="file"
         accept=".csv,text/csv"
+        aria-label="Choose a CSV file"
         hidden
-        onChange={(event) =>
-          selectFile(event.target.files?.[0])
-        }
+        onChange={(event) => {
+          selectFile(event.target.files?.[0]);
+          event.target.value = "";
+        }}
       />
 
       <div
         className={`upload-dropzone ${
           dragging ? "dragging" : ""
         }`}
+        onClick={(event) => {
+          if (!event.target.closest("button")) {
+            fileInputRef.current?.click();
+          }
+        }}
         onDragOver={(event) => {
           event.preventDefault();
           setDragging(true);
@@ -107,7 +116,7 @@ function CsvUploader({ onUploadSuccess }) {
 
         <h3>Drop your CSV file here</h3>
 
-        <p>or browse files from your computer</p>
+        <p>or choose a file from your computer</p>
 
         <button
           type="button"
@@ -119,7 +128,7 @@ function CsvUploader({ onUploadSuccess }) {
         </button>
 
         <span className="upload-format">
-          Supported format: .CSV · Maximum size: 10 MB
+          CSV files only <span aria-hidden="true">·</span> Up to 10 MB
         </span>
       </div>
 
@@ -148,7 +157,7 @@ function CsvUploader({ onUploadSuccess }) {
       )}
 
       {error && (
-        <div className="upload-error">
+        <div className="upload-error" role="alert">
           {error}
         </div>
       )}

@@ -6,6 +6,7 @@ import {
   Columns3,
   Copy,
   AlertTriangle,
+  FileSpreadsheet,
 } from "lucide-react";
 
 function App() {
@@ -22,60 +23,52 @@ function App() {
 
   return (
     <div className="app">
-      {/* Header */}
       <header className="header">
-        <div>
-          <h1>CSV Data Explorer</h1>
-          <p>
-            Upload, analyze and explore your CSV datasets.
-          </p>
+        <div className="brand">
+          <span className="brand-icon">
+            <FileSpreadsheet size={22} />
+          </span>
+          <div>
+            <h1>CSV Data Explorer</h1>
+            <p>Upload, analyze and explore your data</p>
+          </div>
         </div>
+        <span className="header-badge">CSV WORKSPACE</span>
       </header>
 
       <main className="container">
-        {/* Upload Screen */}
         {!dataset ? (
           <section className="upload-section">
             <div className="upload-card">
-              <Database size={48} />
-
-              <h2>Explore your CSV data</h2>
-
-              <p>
-                Upload a CSV file and get instant insights
-                about your dataset.
+              <span className="eyebrow">YOUR DATA, MADE CLEAR</span>
+              <h2>Start with a CSV file</h2>
+              <p className="upload-description">
+                Upload a dataset to see its structure, spot missing values,
+                and explore every record.
               </p>
 
-              <CsvUploader
-                onUploadSuccess={setDataset}
-              />
-
-              <span className="upload-hint">
-                Maximum file size: 10 MB
-              </span>
+              <CsvUploader onUploadSuccess={setDataset} />
             </div>
           </section>
         ) : (
           <>
-            {/* Dataset Header */}
             <section className="dataset-header">
               <div>
+                <span className="eyebrow">ACTIVE DATASET</span>
                 <h2>{dataset.filename}</h2>
-
-                <p>
-                  Dataset overview and analysis
-                </p>
+                <p>Review the summary, then search and sort your records.</p>
               </div>
 
               <button
                 className="secondary-button"
                 onClick={() => setDataset(null)}
+                type="button"
               >
+                <FileSpreadsheet size={17} />
                 Upload another CSV
               </button>
             </section>
 
-            {/* Statistics Cards */}
             <section className="stats-grid">
               <StatCard
                 icon={<Database size={22} />}
@@ -102,14 +95,13 @@ function App() {
               />
             </section>
 
-            {/* Column Overview */}
             <section className="section-card">
               <div className="section-header">
-                <h3>Column Overview</h3>
-
-                <span>
-                  {analysis.columns} columns
-                </span>
+                <div>
+                  <h3>Column overview</h3>
+                  <p>Data quality and summary statistics for each field.</p>
+                </div>
+                <span className="section-count">{analysis.columns} columns</span>
               </div>
 
               <div className="column-grid">
@@ -143,7 +135,6 @@ function App() {
                         </span>
                       </div>
 
-                      {/* Numeric Statistics */}
                       {column.statistics && (
                         <div className="statistics">
                           <div>
@@ -172,7 +163,6 @@ function App() {
                         </div>
                       )}
 
-                      {/* Categorical Statistics */}
                       {column.categoricalStatistics && (
                         <div className="categorical-info">
                           <span>
@@ -193,16 +183,13 @@ function App() {
               </div>
             </section>
 
-            {/* Data Table */}
             <section className="section-card table-section">
               <div className="section-header">
                 <div>
-                  <h3>Dataset</h3>
-
-                  <span>
-                    {analysis.rows} rows
-                  </span>
+                  <h3>Explore records</h3>
+                  <p>Search by name or city, or sort any column.</p>
                 </div>
+                <span className="section-count">{analysis.rows} rows</span>
               </div>
 
               <DataTable data={dataset.data} />
@@ -222,7 +209,7 @@ function StatCard({ icon, label, value }) {
       </div>
 
       <div>
-        <span>{label}</span>
+        <span className="stat-label">{label}</span>
 
         <strong>{value}</strong>
       </div>

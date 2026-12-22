@@ -129,11 +129,9 @@ function DataTable({ data = [] }) {
     <div className="data-explorer">
       <div className="table-toolbar">
         <div>
-          <h3 className="table-heading">
-            Dataset Records
-          </h3>
+          <h3 className="table-heading">All records</h3>
           <p className="table-subtitle">
-            Search, sort and explore your data.
+            Search across every column or select a heading to sort.
           </p>
         </div>
 
@@ -143,7 +141,8 @@ function DataTable({ data = [] }) {
 
             <input
               type="text"
-              placeholder="Search all columns..."
+              aria-label="Search by name, city or any column"
+              placeholder="Search name, city or any column..."
               value={searchTerm}
               onChange={(event) =>
                 handleSearch(event.target.value)
@@ -156,6 +155,7 @@ function DataTable({ data = [] }) {
 
             <select
               value={rowsPerPage}
+              aria-label="Rows per page"
               onChange={(event) =>
                 changePageSize(event.target.value)
               }
@@ -169,7 +169,7 @@ function DataTable({ data = [] }) {
         </div>
       </div>
 
-      <div className="table-meta">
+      <div className="table-meta" aria-live="polite">
         <span>
           Showing{" "}
           {sortedData.length === 0 ? 0 : startIndex + 1}
@@ -193,11 +193,26 @@ function DataTable({ data = [] }) {
               <th className="row-number">#</th>
 
               {columns.map((column) => (
-                <th key={column}>
+                <th
+                  key={column}
+                  aria-sort={
+                    sortConfig.key === column
+                      ? sortConfig.direction === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
                   <button
                     type="button"
                     className="sort-button"
                     onClick={() => handleSort(column)}
+                    aria-label={`Sort by ${column}${
+                      sortConfig.key === column &&
+                      sortConfig.direction === "asc"
+                        ? " descending"
+                        : " ascending"
+                    }`}
                   >
                     {column}
 
