@@ -32,12 +32,19 @@ function DataInsights({ data = [] }) {
   );
   const numericColumns = useMemo(
     () =>
-      columns.filter((column) =>
-        data.some((row) => {
-          const value = String(row[column] ?? "").trim();
-          return value !== "" && Number.isFinite(Number(value));
-        })
-      ),
+      columns.filter((column) => {
+        const values = data
+          .map((row) => String(row[column] ?? "").trim())
+          .filter(Boolean);
+        const numericValues = values.filter((value) =>
+          Number.isFinite(Number(value))
+        );
+
+        return (
+          values.length > 0 &&
+          numericValues.length / values.length >= 0.7
+        );
+      }),
     [columns, data]
   );
   const categoryColumns = useMemo(

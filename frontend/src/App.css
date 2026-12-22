@@ -897,7 +897,11 @@
   }
 }
 
-.export-button {
+.export-menu {
+  position: relative;
+}
+
+.export-menu > summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -911,16 +915,60 @@
   font-size: 12px;
   font-weight: 650;
   cursor: pointer;
+  list-style: none;
 }
 
-.export-button:hover:not(:disabled) {
+.export-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.export-menu > summary:hover {
   border-color: #aab9d1;
   background: #f8faff;
 }
 
-.export-button:disabled {
-  opacity: 0.5;
+.export-menu-panel {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 220px;
+  padding: 5px;
+  border: 1px solid #dce3ed;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(27, 46, 89, 0.14);
+}
+
+.export-menu-panel button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #34425b;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.export-menu-panel button:hover:not(:disabled) {
+  background: #f4f7fc;
+}
+
+.export-menu-panel button:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
+}
+
+.export-menu-panel button span:last-child {
+  color: #78869a;
+  font-size: 11px;
 }
 
 .column-filters {
@@ -970,13 +1018,14 @@
   padding: 0 12px 12px;
 }
 
-.filter-grid {
+.filter-builder {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: minmax(135px, 1fr) minmax(145px, 1fr) minmax(145px, 1.2fr) auto;
+  align-items: end;
   gap: 10px;
 }
 
-.column-filter,
+.filter-builder label,
 .insights-toolbar label {
   display: flex;
   min-width: 0;
@@ -987,8 +1036,8 @@
   font-weight: 600;
 }
 
-.column-filter select,
-.column-filter input,
+.filter-builder select,
+.filter-builder input,
 .insights-toolbar select {
   min-width: 0;
   box-sizing: border-box;
@@ -1001,11 +1050,104 @@
   font-size: 12px;
 }
 
+.filter-mode {
+  display: flex;
+  min-height: 54px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  color: #68758a;
+  font-size: 11px;
+}
+
+.filter-mode strong {
+  color: #34425b;
+  font-size: 12px;
+}
+
+.add-filter-button {
+  padding: 9px 13px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.add-filter-button:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.add-filter-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.applied-filters {
+  margin-top: 15px;
+  padding-top: 12px;
+  border-top: 1px solid #e8edf4;
+}
+
+.applied-filters-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #53627a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.applied-filters ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 6px 4px 9px;
+  border: 1px solid #dce5ff;
+  border-radius: 20px;
+  background: #f6f8ff;
+  color: #405274;
+  font-size: 11px;
+}
+
+.filter-chip strong {
+  color: #263d75;
+}
+
+.filter-chip button {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #536fc0;
+  cursor: pointer;
+}
+
+.filter-chip button:hover {
+  background: #e6ecff;
+  color: #b42318;
+}
+
 .clear-filters-button {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 11px;
   padding: 5px 0;
   border: 0;
   background: transparent;
@@ -1082,8 +1224,24 @@
 }
 
 @media (max-width: 520px) {
-  .export-button {
+  .filter-builder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .export-menu {
     width: 100%;
+  }
+
+  .export-menu > summary {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .export-menu-panel {
+    right: auto;
+    left: 0;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .chart-type-toggle {
