@@ -9,10 +9,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
   Filter,
+  Download,
+  X,
 } from "lucide-react";
 
-function DataTable({ data = [] }) {
+function DataTable({ data = [], filename = "dataset.csv" }) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [columnFilters, setColumnFilters] = useState({});
   const [sortConfig, setSortConfig] = useState({
     key: null,
     direction: "asc",
@@ -25,22 +28,61 @@ function DataTable({ data = [] }) {
     [data]
   );
 
-  // Search
+  const filterOptions = useMemo(
+    () =>
+      Object.fromEntries(
+        columns.map((column) => [
+          column,
+          [...new Set(
+            data
+              .map((row) => String(row[column] ?? "").trim())
+              .filter(Boolean)
+          )].sort((first, second) =>
+            first.localeCompare(second, undefined, {
+              numeric: true,
+              sensitivity: "base",
+            })
+          ),
+        ])
+      ),
+    [columns, data]
+  );
+
+  const activeFilters = useMemo(
+    () =>
+      Object.entries(columnFilters).filter(([, value]) =>
+        value.trim()
+      ),
+    [columnFilters]
+  );
+
   const filteredData = useMemo(() => {
     const search = searchTerm.trim().toLowerCase();
 
-    if (!search) return data;
+    return data.filter((row) => {
+      const matchesSearch =
+        !search ||
+        columns.some((column) =>
+          String(row[column] ?? "")
+            .toLowerCase()
+            .includes(search)
+        );
 
-    return data.filter((row) =>
-      columns.some((column) =>
-        String(row[column] ?? "")
-          .toLowerCase()
-          .includes(search)
-      )
-    );
-  }, [data, searchTerm, columns]);
+      const matchesColumnFilters = activeFilters.every(
+        ([column, value]) => {
+          const cellValue = String(row[column] ?? "");
+          const options = filterOptions[column] ?? [];
 
-  // Sorting
+          return options.length <= 100
+            ? cellValue === value
+            : cellValue.toLowerCase().includes(value.trim().toLowerCase());
+        }
+      );
+
+      return matchesSearch && matchesColumnFilters;
+    });
+  }, [data, searchTerm, columns, activeFilters, filterOptions]);
+
   const sortedData = useMemo(() => {
     if (!sortConfig.key) return filteredData;
 
@@ -77,7 +119,6 @@ function DataTable({ data = [] }) {
     });
   }, [filteredData, sortConfig]);
 
-  // Pagination
   const totalPages = Math.ceil(
     sortedData.length / rowsPerPage
   );
@@ -115,6 +156,43 @@ function DataTable({ data = [] }) {
   const changePageSize = (value) => {
     setRowsPerPage(Number(value));
     setCurrentPage(1);
+  };
+
+  const updateColumnFilter = (column, value) => {
+    setColumnFilters((filters) => ({
+      ...filters,
+      [column]: value,
+    }));
+    setCurrentPage(1);
+  };
+
+  const clearColumnFilters = () => {
+    setColumnFilters({});
+    setCurrentPage(1);
+  };
+
+  const exportFilteredData = () => {
+    const escapeCsvValue = (value) =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const csv = [
+      columns.map(escapeCsvValue).join(","),
+      ...sortedData.map((row) =>
+        columns.map((column) => escapeCsvValue(row[column])).join(",")
+      ),
+    ].join("\r\n");
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const exportName = filename.replace(/\.csv$/i, "");
+
+    link.href = url;
+    link.download = `${exportName}-filtered.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   if (!data.length) {
@@ -163,11 +241,81 @@ function DataTable({ data = [] }) {
               <option value={10}>10 rows</option>
               <option value={25}>25 rows</option>
               <option value={50}>50 rows</option>
-              <option value={100}>100 rows</option>
             </select>
           </div>
+
+          <button
+            type="button"
+            className="export-button"
+            onClick={exportFilteredData}
+            disabled={sortedData.length === 0}
+          >
+            <Download size={16} />
+            Export CSV
+          </button>
         </div>
       </div>
+
+      <details className="column-filters">
+        <summary>
+          <Filter size={15} />
+          Column filters
+          {activeFilters.length > 0 && (
+            <span className="active-filter-count">
+              {activeFilters.length} active
+            </span>
+          )}
+        </summary>
+        <div className="filter-panel">
+          <div className="filter-grid">
+            {columns.map((column) => {
+              const options = filterOptions[column] ?? [];
+
+              return (
+                <label className="column-filter" key={column}>
+                  <span>{column}</span>
+                  {options.length <= 100 ? (
+                    <select
+                      aria-label={`Filter ${column}`}
+                      value={columnFilters[column] ?? ""}
+                      onChange={(event) =>
+                        updateColumnFilter(column, event.target.value)
+                      }
+                    >
+                      <option value="">All values</option>
+                      {options.map((value) => (
+                        <option value={value} key={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type="search"
+                      aria-label={`Filter ${column}`}
+                      placeholder={`Contains ${column.toLowerCase()}...`}
+                      value={columnFilters[column] ?? ""}
+                      onChange={(event) =>
+                        updateColumnFilter(column, event.target.value)
+                      }
+                    />
+                  )}
+                </label>
+              );
+            })}
+          </div>
+          {activeFilters.length > 0 && (
+            <button
+              type="button"
+              className="clear-filters-button"
+              onClick={clearColumnFilters}
+            >
+              <X size={14} />
+              Clear filters
+            </button>
+          )}
+        </div>
+      </details>
 
       <div className="table-meta" aria-live="polite">
         <span>

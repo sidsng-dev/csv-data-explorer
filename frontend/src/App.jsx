@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import CsvUploader from "./components/CsvUploader";
 import DataTable from "./components/DataTable";
 import {
@@ -8,6 +8,8 @@ import {
   AlertTriangle,
   FileSpreadsheet,
 } from "lucide-react";
+
+const DataInsights = lazy(() => import("./components/DataInsights"));
 
 function App() {
   const [dataset, setDataset] = useState(null);
@@ -56,7 +58,10 @@ function App() {
               <div>
                 <span className="eyebrow">ACTIVE DATASET</span>
                 <h2>{dataset.filename}</h2>
-                <p>Review the summary, then search and sort your records.</p>
+                <p>
+                  Filter, chart, and export your dataset without changing the
+                  original file.
+                </p>
               </div>
 
               <button
@@ -183,16 +188,29 @@ function App() {
               </div>
             </section>
 
+            <Suspense
+              fallback={
+                <section className="section-card chart-loading">
+                  Loading charts...
+                </section>
+              }
+            >
+              <DataInsights data={dataset.data} />
+            </Suspense>
+
             <section className="section-card table-section">
               <div className="section-header">
                 <div>
                   <h3>Explore records</h3>
-                  <p>Search by name or city, or sort any column.</p>
+                  <p>Search every column, apply filters, and sort records.</p>
                 </div>
                 <span className="section-count">{analysis.rows} rows</span>
               </div>
 
-              <DataTable data={dataset.data} />
+              <DataTable
+                data={dataset.data}
+                filename={dataset.filename}
+              />
             </section>
           </>
         )}
